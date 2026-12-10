@@ -293,13 +293,14 @@ function bladeSwingProjectile( user ){
 	}
 }
 
+
 world.afterEvents.playerSwingStart.subscribe( async e => {
 	const user  = e.player;
 	const blade = e.heldItemStack;
-	if( blade != undefined && blade.typeId.includes(`blade:`) ){
+	if( blade != undefined && blade.typeId.includes(`blade:`) && e.swingSource == EntitySwingSource.Attack ){
 		SummonedswordLine(user,blade,user.getComponent(EntityComponentTypes.Equippable).getEquipmentSlot(EquipmentSlot.Mainhand));
 	}
-}, { swingSource: EntitySwingSource.Attack }  )
+})
 
 world.afterEvents.itemStartUse.subscribe( async e => {
 	const player = e.source;
