@@ -3,7 +3,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { bladeData } from "./blade";
 import { classReg, drive, slashdimension } from "./saData";
 import "./compornents";
-import { Vector2Add,addProudSoul,playBladeSound,isMoving , absVector3,roundTo,print,setBladeDamage,callDamage,Vector2Sub ,getVector3E,DistanceVector3 } from "./usefulFunction";
+import { Vector2Add,addProudSoul,playBladeSound,isMoving , Vector3Add,roundTo,print,setBladeDamage,callDamage,Vector2Sub ,getVector3E,DistanceVector3 } from "./usefulFunction";
 import { summonBladeShadow2,SummonedswordLine,rangeAttackE,rapidSlash,risingStar,bladeComboG1,bladeComboG2,bladeComboG3,bladeComboG3_C,bladeComboG4_A,bladeComboG4_B,bladeComboA1,bladeComboA2,bladeComboA3,bladeComboA3_B,bladeComboA4_B, summonBladeShadow3,provocation  } from "./attacks";
 import { bladeImmuneEntities,bladeNoEnemyStepEntities,SNEAK_TIME } from "./config";
 
@@ -45,6 +45,50 @@ world.afterEvents.entityHurt.subscribe( e => {
 		world.scoreboard.getObjective(`blade`).addScore(player,-16);
 	} 
 } )
+
+function findTargetInCone(player,entityOption) {
+    const headLocation = player.getHeadLocation();
+    const viewDir = player.getViewDirection(); // 正規化されたベクトル (x, y, z)
+	const DETECTION_ANGLE = Math.PI / 12; // ±30度 (約0.523ラジアン)
+
+    // 周囲のエンティティを全取得（負荷軽減のため次元ベースで距離制限をかける）
+    const entities = player.dimension.getEntities(entityOption)
+
+    let closestTarget = null;
+
+    for (const entity of entities) {
+        // ターゲットへのベクトルを計算
+        const entityLoc = entity.location;
+        const toEntity = {
+            x: entityLoc.x - headLocation.x,
+            y: entityLoc.y - headLocation.y,
+            z: entityLoc.z - headLocation.z
+        };
+
+        const distance = Math.sqrt(toEntity.x ** 2 + toEntity.y ** 2 + toEntity.z ** 2);
+        if (distance === 0 ) continue;
+
+        // ターゲットへの方向ベクトルを正規化
+        const toEntityProj = {
+            x: toEntity.x / distance,
+            y: toEntity.y / distance,
+            z: toEntity.z / distance
+        };
+
+        // 視線ベクトルとターゲットへのベクトルの内積を計算 (cosθ)
+        const dotProduct = (viewDir.x * toEntityProj.x) + (viewDir.y * toEntityProj.y) + (viewDir.z * toEntityProj.z);
+        
+        // 内積から角度(ラジアン)を逆算
+        const angle = Math.acos(Math.min(Math.max(dotProduct, -1), 1));
+
+        // 角度が ±π/6 の範囲内か判定
+        if (angle <= DETECTION_ANGLE) {
+			closestTarget = entity;
+        }
+    }
+
+    return closestTarget;
+}
 
 function bladeInstant( user,blade ){
 	const bladeId = blade.typeId.split(`:`)[1];
@@ -750,7 +794,7 @@ system.runInterval( () => {
 			if( user.getDynamicProperty(`dummy_entity`) != undefined ){
 				const dummyEntity = world.getEntity(user.getDynamicProperty(`dummy_entity`));
 				user.setDynamicProperty(`dummy_entity`,undefined);
-				dummyEntity.remove()
+				dummyEntity.remove();
 			}
 			continue
 		}
@@ -780,7 +824,7 @@ system.runInterval( () => {
 		}
 		const comboSocre = world.scoreboard.getObjective(`combocool`).getScore(user);
 		if( comboSocre == 0 ){
-			bladeSoulcal( user,blade );
+			//bladeSoulcal( user,blade );
 		}
 		if( user.isSprinting && user.isOnGround ){
 			if( !user.hasTag(`sprint`) ){
@@ -801,9 +845,24 @@ system.runInterval( () => {
 			if( 1 == sneak ){
 				user.addEffect(`resistance`,SNEAK_TIME,{ amplifier:255 });
 			}
+			if( user.getDynamicProperty(`zex:lockon`) == undefined ){
+				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32});
+				if( lockonTarget ){
+					user.setDynamicProperty(`zex:lockon`,lockonTarget.id);
+				}
+			}
+			else{
+				let lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+				if( !lockonTarget ){
+					user.setDynamicProperty(`zex:lockon`,undefined);
+				}
+				user.spawnParticle(`zex:sblockon_particle`,Vector3Add(lockonTarget.location,{ x:0,y:1,z:0 }));
+			}
+			//const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities})
 		}
 		if( !user.isSneaking && world.scoreboard.getObjective(`sneaking`).getScore(user) != 0 ){
 			world.scoreboard.getObjective(`sneaking`).setScore(user,0);
+			user.setDynamicProperty(`zex:lockon`,undefined);
 		}
 		if( !user.isSprinting ){
 			user.removeTag(`sprint`);

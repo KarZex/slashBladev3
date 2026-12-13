@@ -41,24 +41,36 @@ export class slashdimension {
   cost = 10
   fireSa( blade, user ){
     const pos = user.getViewDirection()
-    const range = 5;
-    const O = {
-      x:user.location.x + range * pos.x,
-      y:user.location.y + 1.62 + range * pos.y,
-      z:user.location.z + range * pos.z
-    };
-		const victims = user.dimension.getEntities({location:O,maxDistance:19,excludeTypes:bladeImmuneEntities });
-    if( victims.length > 0 && victims[0].nameTag != user.nameTag ){
-      const attackPos = victims[0].location;
+    //let lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+    if( user.getDynamicProperty(`zex:lockon`) != undefined ){
+      const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+      const attackPos = lockonTarget.location;
       const fire = user.dimension.spawnEntity(`safire:slashdim`,{ x:attackPos.x,y:attackPos.y+1,z:attackPos.z });
 			world.scoreboard.getObjective(`printlevel`).setScore(user,100);
       fire.setDynamicProperty(`zex:owner`,user.id);
       user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
     }
     else{
-      const fire = user.dimension.spawnEntity(`safire:slashdim`,O);
-      fire.setDynamicProperty(`zex:owner`,user.id);
-      user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
+      const range = 5;
+      const O = {
+        x:user.location.x + range * pos.x,
+        y:user.location.y + 1.62 + range * pos.y,
+        z:user.location.z + range * pos.z
+      };
+
+      const victims = user.dimension.getEntities({location:O,maxDistance:19,excludeTypes:bladeImmuneEntities });
+      if( victims.length > 0 && victims[0].nameTag != user.nameTag ){
+        const attackPos = victims[0].location;
+        const fire = user.dimension.spawnEntity(`safire:slashdim`,{ x:attackPos.x,y:attackPos.y+1,z:attackPos.z });
+        world.scoreboard.getObjective(`printlevel`).setScore(user,100);
+        fire.setDynamicProperty(`zex:owner`,user.id);
+        user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
+      }
+      else{
+        const fire = user.dimension.spawnEntity(`safire:slashdim`,O);
+        fire.setDynamicProperty(`zex:owner`,user.id);
+        user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
+      }
     }
   }
 }
@@ -153,10 +165,14 @@ export class fire_spiral {
   fireSa( blade, user ){
     //user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
     let FirePos = user.location;
+    if( user.getDynamicProperty(`zex:lockon`) != undefined ){
+      const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+      FirePos = lockonTarget.location;
+    }
     user.dimension.playSound(`mob.wither.hurt`,FirePos,{ pitch:0.55, volume:3 });
     const viewLocation = user.getViewDirection();
     FirePos.y = FirePos.y + 1;
-    user.dimension.spawnParticle(`zex:fire_spiral_particle`,user.location);
+    user.dimension.spawnParticle(`zex:fire_spiral_particle`,FirePos);
     for( let i = 0; i < 6; i++ ){
       let Rotate = user.getRotation().y+60*i;
       if( Rotate >= 180 ){
@@ -164,22 +180,22 @@ export class fire_spiral {
       }
       
       const pos = {
-        x:user.location.x + 3*Math.cos(2*Math.PI*Rotate/360),
-        y:user.location.y,
-        z:user.location.z + 3*Math.sin(2*Math.PI*Rotate/360)
+        x:FirePos.x + 3*Math.cos(2*Math.PI*Rotate/360),
+        y:FirePos.y,
+        z:FirePos.z + 3*Math.sin(2*Math.PI*Rotate/360)
       }
       summonBladeShadow3(pos,Rotate,user.dimension,"red",150);
     }
     const level = world.scoreboard.getObjective(`blade`).getScore(user);
     let damage = callDamage( blade,level ) * 2;
-    const victims = user.dimension.getEntities({location:user.location,maxDistance:6,excludeTypes:bladeImmuneEntities,excludeNames:[ user.nameTag ] });
+    const victims = user.dimension.getEntities({location:FirePos,maxDistance:6,excludeTypes:bladeImmuneEntities,excludeNames:[ user.nameTag ] });
     if( victims.length > 0 ){
       //setBladeDamage(1,user);
       for( let i = 0; i < victims.length; i++ ){
         if( victims[i].nameTag != user.nameTag ){
           try{
             //victims[i].applyKnockback({ x:0,z:0 },0);
-            const P0 = user.location;
+            const P0 = FirePos;
             const Pi = victims[i].location;
             const abs_v = 6;
             const d = getVector3E(Vector2Sub(P0,Pi));
