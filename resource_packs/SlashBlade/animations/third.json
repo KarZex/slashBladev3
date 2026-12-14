@@ -17,22 +17,6 @@
 				}
 			}
 		},
-		"animation.sword.third_left": {
-			"loop": true,
-			"bones": {
-				"sword": {
-					"rotation": [180, 0, 85],
-					"position": [40.25, 40.5, 2.5],
-					"scale": 0.3
-				},
-				"leftArm": {
-					"rotation": [-12.5, 0, 0]
-				},
-				"rightArm": {
-					"rotation": [0, 0, 0]
-				}
-			}
-		},
 		"animation.sword.new": {
 			"loop": true
 		},
@@ -328,6 +312,36 @@
 						"0.0": [0, 0, 0],
 						"0.25": [0, -360, 0]
 					}
+				}
+			}
+		},
+		"animation.sword.third_guard": {
+			"loop": true,
+			"bones": {
+				"sword": {
+					"rotation": [113.7295, -11.64986, 5.30728],
+					"position": [5, 44, -40],
+					"scale": 0.3
+				},
+				"bone11": {
+					"rotation": [-154.7443, 13.0316, 66.4386],
+					"position": [-24.05683, -54.41824, -15.39234]
+				}
+			}
+		},
+		"animation.sword.third_left": {
+			"loop": true,
+			"bones": {
+				"sword": {
+					"rotation": [180, 0, 85],
+					"position": [40.25, 40.5, 2.5],
+					"scale": 0.3
+				},
+				"leftArm": {
+					"rotation": [-12.5, 0, 0]
+				},
+				"rightArm": {
+					"rotation": [0, 0, 0]
 				}
 			}
 		}

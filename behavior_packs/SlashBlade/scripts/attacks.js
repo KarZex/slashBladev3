@@ -175,6 +175,7 @@ export async function bladeComboG1( user,blade,sound ){
         isFire = true;
     }
     user.playAnimation(`animation.bladehuman.a1`);
+    //user.playAnimation(`animation.sword.gcombo1`);
     //attack
     rangeAttack(user,d,knockback,knockbackpower,5,isFire,comboG);
     playBladeSound(user,sound);

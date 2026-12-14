@@ -363,6 +363,7 @@ world.afterEvents.itemReleaseUse.subscribe( async e => {
 	const Tblade = user.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand);
 	const dmgCom = Tblade.getComponent(ItemComponentTypes.Durability);	
 	if( user.hasTag(`bladeoff`)  ){ return; }
+	bladeSoulcal( user,blade );
 	if ( e.itemStack.typeId.includes(`blade:`) && e.useDuration > 100010 && dmgCom.damage < dmgCom.maxDurability ){
 		const bladeId = e.itemStack.typeId.split(`:`)[1];
 		const sound = bladeData[`${bladeId}`][`sound`];
@@ -873,8 +874,12 @@ system.runInterval( () => {
 				world.scoreboard.getObjective(`aircomboA`).setScore(user,0);
 				world.scoreboard.getObjective(`combocool`).setScore(user,-99);
 			}
-			if( user.hasTag(`jumped`) )
+			if( user.hasTag(`jumped`) ){
 				user.removeTag(`jumped`);
+			}
+			if( user.hasTag(`jumped2`) ){
+				user.removeTag(`jumped2`);
+			}
 		}
 		else if( !user.isOnGround ){
 			const Gscore = world.scoreboard.getObjective(`groundcomboA`).getScore(user);
@@ -883,20 +888,25 @@ system.runInterval( () => {
 				world.scoreboard.getObjective(`combocool`).setScore(user,-99);
 			}
 			if( user.isJumping && user.getVelocity().y < 0 ){
-				const victims = user.dimension.getEntities({location:user.location,minDistance:0.25,maxDistance:1.5,closest:1,excludeTypes:bladeNoEnemyStepEntities,excludeNames:[ user.nameTag ] });
+				const victims = user.dimension.getEntities({location:user.location,minDistance:0.05,maxDistance:1.5,closest:1,excludeTypes:bladeNoEnemyStepEntities, excludeNames:[ user.nameTag ] });
 				if( victims.length > 0 ){
 					//print(`${victims[0].typeId}`)
-					user.applyKnockback({ x:0,z:0 },0.6);
-					user.removeTag(`jumped`);
+					user.applyKnockback({ x:0,z:0 },1);
+					user.removeTag(`jumped2`);
+					user.dimension.spawnParticle(`minecraft:large_explosion`,Vector3Add(victims[0].location,{ x:0,y:1,z:0 }));
+					victims[0].applyDamage( 3,{ cause:`override`,damagingEntity:user });
 					user.addEffect(`resistance`,10,{ amplifier:20 });
 				}
 			}
+			if( !user.isJumping && !user.hasTag(`jumped`) ){
+				user.addTag(`jumped`);
+				user.removeTag(`jumped2`);
+			}	
 		}
 
-		if( user.isJumping && !user.hasTag(`jumped`) && user.isSneaking && !user.isOnGround && user.getVelocity().y < 0 ){
-			//user.clearVelocity();
-			user.applyKnockback({ x:0,z:0 },-(0.5*user.getVelocity().y)+0.8);
-			user.addTag(`jumped`);
+		if( user.isJumping && user.hasTag(`jumped`) && !user.hasTag(`jumped2`) && !user.isOnGround ){
+			user.applyKnockback({ x:0,z:0 },-(0.5*user.getVelocity().y)+0.5);
+			user.addTag(`jumped2`);
 			user.dimension.playSound(`mob.shulker.teleport`,user.location,{ pitch:1.2, volume:3 });
 		}
 	}
