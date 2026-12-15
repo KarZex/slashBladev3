@@ -88,7 +88,7 @@ export function roundTo(value, decimals) {
 
 
 export function print( text ){
-    world.sendMessage(`§a[debug]§r:${text}`)
+    world.sendMessage(`§a[debug]§r:${text}`);
 }
 export function setBladeDamage( damage,user ){
     let chance = 1;
@@ -159,4 +159,37 @@ export function playBladeSound(user,sound){
     else{
         user.dimension.playSound( sound,user.location,{ pitch:1, volume:3 });
     }
+}
+
+
+export function setArmorValue( itemName ){
+	if( itemName.includes("leather") ){ return 0.05 }
+	else if( itemName.includes("chainmail") ){ return 0.15 }
+	else if( itemName.includes("iron") ){ return 0.2 }
+	else if( itemName.includes("golden") ){ return 0.15 }
+	else if( itemName.includes("diamond") ){ return 0.225 }
+	else if( itemName.includes("plastic") ){ return 0.2 }
+	else if( itemName.includes("ghilliesuit") ){ return 0.05 }
+	else if( itemName.includes("trench") ){ return 0.15 }
+	else if( itemName.includes("mghelmet") ){ return 0.15 }
+	else if( itemName.includes("firemask") ){ return 0.05 }
+	else if( itemName.includes("droneguided") ){ return 0.15 }
+	else if( itemName.includes("copper") ){ return 0.15 }
+	else if( itemName.includes("netherite") ){ return 0.225 }
+	else if( itemName.includes("samurai") ){ return 0.225 }
+	else { return 0 }
+}
+export function applyBladeDamage( attacker,victim,value){
+	let def = 0;
+	const equipmentComp = victim.getComponent(EntityComponentTypes.Equippable);
+	if( equipmentComp && victim.typeId == "minecraft:player" ){
+		const slots = [ EquipmentSlot.Head,EquipmentSlot.Chest,EquipmentSlot.Legs,EquipmentSlot.Feet ];
+		for( const slot of slots ){
+			if( equipmentComp.getEquipment(slot) != undefined ){ 
+				def = def + setArmorValue(equipmentComp.getEquipmentSlot(slot).typeId);
+			}
+		}
+	}
+	const damage = value * (1 - def);
+	victim.applyDamage(damage,{ cause:`override`,damagingEntity:attacker });
 }

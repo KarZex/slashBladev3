@@ -119,7 +119,7 @@ export function rangeAttack(user,damage,knockback,knockbackpower,range,Isfire,co
 		for( let i = 0; i < victims.length; i++ ){
 			if( victims[i].nameTag != user.nameTag ){
 				try{
-					victims[i].applyDamage( damage,{ cause:`override`,damagingEntity:user });
+                    applyBladeDamage( user,victims[i],damage );
 		            victims[i].applyKnockback({ x:0,z:0 },0);
                     if(knockback == true){
                         const d = user.getViewDirection();
@@ -153,7 +153,7 @@ export function rangeAttackE(user,loc,d,damage,pos,range){
 		for( let i = 0; i < victims.length; i++ ){
 			if( victims[i].nameTag != user.nameTag ){
 				try{
-					victims[i].applyDamage( damage,{ cause:`override`,damagingEntity:user });
+                    applyBladeDamage( user,victims[i],damage );
 				}
 				catch{}
 			}
@@ -442,7 +442,7 @@ export async function provocation(user) {
                 victims[i].addEffect(`speed`,600,{ amplifier:1 });
                 victims[i].addEffect(`strength`,600,{ amplifier:1 });
                 user.dimension.spawnParticle(`minecraft:bleach`,{x:victims[i].location.x,y:victims[i].location.y+1.8,z:victims[i].location.z});
-                victims[i].applyDamage( 0.1,{ cause:`override`,damagingEntity:user });
+                applyBladeDamage( user,victims[i],0.1 );
             }
         }
         //print(`succcess`);
