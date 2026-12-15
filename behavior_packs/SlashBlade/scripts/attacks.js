@@ -68,7 +68,7 @@ export async function rapidSlash( user,blade,sound,color ){
         sound2 = sound;
     }
     user.playAnimation(`animation.bladehuman.a7`);
-    let abs_v = 9;
+    let abs_v = 12;
     let d = user.getViewDirection();
 	user.applyKnockback({ x:abs_v*d.x,z:abs_v*d.z },0);
     const victims2 = user.dimension.getEntities({ location:user.location,maxDistance:16,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] })
