@@ -372,8 +372,8 @@ world.afterEvents.itemReleaseUse.subscribe( async e => {
 		const color = bladeData[`${bladeId}`][`color`];
 		if( user.isSneaking && (user.isOnGround) ){
 			if( true ){
-				const targets = user.dimension.getEntities({ location:user.location,excludeTypes: bladeImmuneEntities,closest:1,maxDistance:1.5,excludeNames:[ user.nameTag ] });
-				if( targets.length > 0 ){
+				const targets = user.dimension.getEntities({ location:user.location,excludeTypes: bladeImmuneEntities,closest:1,maxDistance:4,excludeNames:[ user.nameTag ] });
+				if( targets.length > 0 && user.inputInfo.getMovementVector().y <= 0 ){
 					const targetEntity = targets[0];
 					risingStar(user,targetEntity,blade,sound,color);
 					world.scoreboard.getObjective(`attacktype`).addScore(user,-1);
@@ -689,19 +689,23 @@ world.beforeEvents.entityHurt.subscribe( e => {
 			e.cancel = true;
 			//Just blocking
 			if( world.scoreboard.getObjective(`sneaking`).getScore( player ) < SNEAK_TIME ){
-				if( attacker ){
-					attacker.addEffect(`slowness`,20,{ amplifier:1 });
-					attacker.addEffect(`weakness`,20,{ amplifier:1 });
-					attacker.addEffect(`blindness`,20,{ amplifier:1 });
-					
-				}
-				player.dimension.playSound(`random.totem`,player.location,{ volume:2 });
-				player.dimension.spawnParticle(`minecraft:totem_particle`,player.location);
-				world.scoreboard.getObjective(`blade`).addScore( player, 48 );
+				system.runTimeout( () => {
+					if( attacker ){
+						attacker.addEffect(`slowness`,20,{ amplifier:1 });
+						attacker.addEffect(`weakness`,20,{ amplifier:1 });
+						attacker.addEffect(`blindness`,20,{ amplifier:1 });
+						player.dimension.playSound(`random.totem`,player.location,{ volume:2 });
+						player.dimension.spawnParticle(`minecraft:totem_particle`,player.location);
+						world.scoreboard.getObjective(`blade`).addScore( player, 48 );
+						
+					}
+				},0 );
 			}
 			else{
-				world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
-				player.dimension.playSound(`item.shield.block`,player.location,{ volume:2 });
+				system.runTimeout( () => {
+					world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
+					player.dimension.playSound(`item.shield.block`,player.location,{ volume:2 });
+				},0 );
 			}
 		}
 	}
@@ -912,7 +916,7 @@ system.runInterval( () => {
 				world.scoreboard.getObjective(`groundcomboA`).setScore(user,0);
 				world.scoreboard.getObjective(`combocool`).setScore(user,-99);
 			}
-			if( user.isJumping && user.hasTag(`jumped`) ){
+			if( user.isJumping && user.hasTag(`jumped`) && user.getVelocity().y < 0 ){
 				const victims = user.dimension.getEntities({location:user.location,maxDistance:1.5,closest:1,excludeTypes:bladeNoEnemyStepEntities, excludeNames:[ user.nameTag ] });
 				if( victims.length > 0 ){
 					//print(`${victims[0].typeId}`)
@@ -929,8 +933,9 @@ system.runInterval( () => {
 			}	
 		}
 
-		if( user.isJumping && user.hasTag(`jumped`) && !user.hasTag(`jumped2`) && !user.isOnGround ){
+		if( user.isJumping && user.hasTag(`jumped`) && !user.hasTag(`jumped2`) && !user.isOnGround && user.getVelocity().y < 0 ){
 			//user.applyKnockback({ x:0,z:0 },-(0.5*user.getVelocity().y)+0.5);
+			print(`j2`);
 			user.addEffect(`levitation`,2,{ amplifier:60 });
 			user.addTag(`jumped2`);
 			user.dimension.playSound(`mob.shulker.teleport`,user.location,{ pitch:1.2, volume:3 });

@@ -181,6 +181,7 @@ export function setArmorValue( itemName ){
 }
 export function applyBladeDamage( attacker,victim,value){
 	let def = 0;
+    print(`as`)
 	const equipmentComp = victim.getComponent(EntityComponentTypes.Equippable);
 	if( equipmentComp && victim.typeId == "minecraft:player" ){
 		const slots = [ EquipmentSlot.Head,EquipmentSlot.Chest,EquipmentSlot.Legs,EquipmentSlot.Feet ];

@@ -1,7 +1,7 @@
 import { world, system, Entity,ItemComponentTypes  } from "@minecraft/server";
 import { bladeData } from "./blade";
 import { bladeImmuneEntities } from "./config"
-import { print,isMoving,isSpeedMoving,setBladeDamage,callDamage,playBladeSound,addProudSoul } from "./usefulFunction"
+import { print,isMoving,applyBladeDamage,setBladeDamage,callDamage,playBladeSound,addProudSoul,Vector2Sub,getVector3E, absVector3 } from "./usefulFunction"
 
 //Attacks
 
@@ -68,8 +68,18 @@ export async function rapidSlash( user,blade,sound,color ){
         sound2 = sound;
     }
     user.playAnimation(`animation.bladehuman.a7`);
-    let abs_v = 12;
+    let abs_v = 20;
     let d = user.getViewDirection();
+    if( user.getDynamicProperty(`zex:lockon`) != undefined ){
+        const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+        const P1 = lockonTarget.location;
+        const ds = Vector2Sub(user.location,P1);
+        d = getVector3E(ds);
+        user.teleport(user.location,{ rotation:{ x:-Math.sin(d.y) * 180 / Math.PI,y:( - Math.PI/2 + Math.atan2(d.z,d.x)) * 180 / Math.PI } });
+        abs_v = absVector3(ds) > 20? 20 : absVector3(ds);
+        print( `x${Math.floor(d.x*100)/100}, y${Math.floor(d.y*100)/100}, z${Math.floor(d.z*100)/100},abs_v${Math.floor(abs_v*100)/100}` )
+    }
+    await system.waitTicks(1);
 	user.applyKnockback({ x:abs_v*d.x,z:abs_v*d.z },0);
     const victims2 = user.dimension.getEntities({ location:user.location,maxDistance:16,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] })
     if( victims2.length > 0 ){
@@ -79,12 +89,12 @@ export async function rapidSlash( user,blade,sound,color ){
         user.dimension.playSound(`mob.shulker.teleport`,victims2[0].location,{ pitch:1.2, volume:3 });
         user.teleport(victims2[0].location);
     }
-    await system.waitTicks(4);
+    await system.waitTicks(3);
     for( let i = 0; i < 6; i++ ){
         playBladeSound(user,sound2);
         //user.dimension.spawnParticle(`minecraft:large_explosion`,user.location);
         summonBladeShadow(user,color,(i%2)*90+30+30*Math.random());
-        rangeAttack(user,damage,false,0,2,false,1);
+        rangeAttack(user,damage,false,0,4,false,1);
         await system.waitTicks(1);
     }
 }
@@ -103,7 +113,7 @@ export async function risingStar( user,target,blade,sound,color ){
         playBladeSound(user,sound2);
         user.dimension.spawnParticle(`minecraft:large_explosion`,user.location);
         summonBladeShadow(user,color,(i%2)*90+30+30*Math.random());
-        rangeAttack(user,damage,true,0.5,2,false,1);
+        rangeAttack(user,damage,true,0.5,4,false,1);
 		user.applyKnockback({ x:0,z:0 },0.5);
 		target.applyKnockback({ x:0,z:0 },0.5);
         await system.waitTicks(2);

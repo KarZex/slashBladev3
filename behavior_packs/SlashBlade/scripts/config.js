@@ -67,4 +67,4 @@ export const bladeNoEnemyStepEntities = [
     `safire:summonedsword`
 ]
 
-export const SNEAK_TIME = 2
+export const SNEAK_TIME = 4
