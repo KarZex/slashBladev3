@@ -116,6 +116,10 @@ export class circleslash {
   fireSa( blade, user ){
     //user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
     let FirePos = user.location;
+    if( user.getDynamicProperty(`zex:lockon`) != undefined ){
+      const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+      FirePos = lockonTarget.location;
+    }
     user.dimension.playSound(`mob.wither.hurt`,FirePos,{ pitch:0.55, volume:3 });
     const viewLocation = user.getViewDirection();
     print(`${blade.typeId.split(`:`)[1]}`)
@@ -326,11 +330,15 @@ export class absorb {
   async fireSa( blade, user ){
     //user.dimension.playSound(`mob.wither.hurt`,O,{ pitch:0.55, volume:3 });
     let FirePos = user.location;
+    if( user.getDynamicProperty(`zex:lockon`) != undefined ){
+      const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
+      FirePos = lockonTarget.location;
+    }
     user.dimension.playSound(`mob.wither.hurt`,FirePos,{ pitch:0.55, volume:3 });
     const viewLocation = user.getViewDirection();
     FirePos.y = FirePos.y + 1;
-    user.dimension.spawnParticle(`zex:red_ring11`,user.location);
-    user.dimension.spawnParticle(`zex:red_ring12`,user.location);
+    user.dimension.spawnParticle(`zex:red_ring11`,FirePos);
+    user.dimension.spawnParticle(`zex:red_ring12`,FirePos);
     for( let i = 0; i < 6; i++ ){
       let Rotate = user.getRotation().y+60*i;
       if( Rotate >= 180 ){
@@ -338,16 +346,16 @@ export class absorb {
       }
       
       const pos = {
-        x:user.location.x + 3*Math.cos(2*Math.PI*Rotate/360),
-        y:user.location.y,
-        z:user.location.z + 3*Math.sin(2*Math.PI*Rotate/360)
+        x:FirePos.x + 3*Math.cos(2*Math.PI*Rotate/360),
+        y:FirePos.y,
+        z:FirePos.z + 3*Math.sin(2*Math.PI*Rotate/360)
       }
       summonBladeShadow3(pos,Rotate,user.dimension,"red",150);
     }
     const level = world.scoreboard.getObjective(`blade`).getScore(user);
     let damage = callDamage( blade,level ) * 2;
     let cs = 0;
-    const victims = user.dimension.getEntities({location:user.location,maxDistance:6,excludeTypes:bladeImmuneEntities,excludeNames:[ user.nameTag ] });
+    const victims = user.dimension.getEntities({location:FirePos,maxDistance:6,excludeTypes:bladeImmuneEntities,excludeNames:[ user.nameTag ] });
     if( victims.length > 0 ){
       //setBladeDamage(1,user);
       for( let i = 0; i < victims.length; i++ ){

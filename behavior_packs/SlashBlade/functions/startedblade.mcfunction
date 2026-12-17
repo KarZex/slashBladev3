@@ -29,6 +29,7 @@ scoreboard objectives add bladecool dummy
 
 scoreboard objectives add bladesword dummy
 scoreboard objectives add attacktype dummy
+scoreboard objectives add usetime dummy
 #sneaking
 execute as @a[tag=!startedbladeV5] run scoreboard players set @s blade 0
 execute as @a[tag=!startedbladeV5] run scoreboard players set @s around 0
@@ -50,4 +51,5 @@ execute as @a[tag=!startedbladeV5] run scoreboard players set @s groundcomboC 0
 execute as @a[tag=!startedbladeV5] run scoreboard players set @s aircomboA 0
 execute as @a[tag=!startedbladeV5] run scoreboard players set @s groundcomboA 0
 execute as @a[tag=!startedbladeV5] run scoreboard players set @s attacktype 0
+execute as @a[tag=!startedbladeV5] run scoreboard players set @s usetime 0
 tag @a[tag=!startedbladeV5] add startedbladeV5 

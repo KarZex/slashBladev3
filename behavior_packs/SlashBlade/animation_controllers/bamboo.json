@@ -51,6 +51,7 @@
             }
           ],
           "on_entry": [
+            "/scriptevent zex:blade_sa_horming",
             "/scriptevent zex:drive"
           ]
         },
@@ -61,6 +62,7 @@
             }
           ],
           "on_entry": [
+            "/scriptevent zex:blade_sa_horming",
             "/scriptevent zex:drive"
           ]
         }

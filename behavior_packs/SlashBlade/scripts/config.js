@@ -3,7 +3,8 @@ import { world,BlockPermutation, Block,EntityComponentTypes,EquipmentSlot, syste
 //抜刀剣の攻撃を無効化するエンティティ
 //The list of entities that are immune to blade attacks
 export const bladeImmuneEntities = [
-    `player`,
+    //`player`,
+    `arrow`,
     `armor_stand`,
     `area_effect_cloud`,
     `bat`,
@@ -40,6 +41,7 @@ export const bladeImmuneEntities = [
     `zex:chair`,
     `zex:bladeshadow`,
     `safire:slashdim`,
+    `safire:drive`,
     `zex:blade_item`,
     `zex:blade_drop_item`,
     `zex:dummy_entity`,
@@ -64,6 +66,7 @@ export const bladeNoEnemyStepEntities = [
     `zex:dummy_entity`,
     `zex:blade_drop_item`,
     `zex:blade_item`,
+    `safire:drive`,
     `safire:summonedsword`
 ]
 

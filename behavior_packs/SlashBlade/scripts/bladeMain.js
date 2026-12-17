@@ -3,7 +3,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { bladeData } from "./blade";
 import { classReg, drive, slashdimension } from "./saData";
 import "./compornents";
-import { Vector2Add,addProudSoul,playBladeSound,isMoving ,applyBladeDamage, Vector3Add,roundTo,print,setBladeDamage,callDamage,Vector2Sub ,getVector3E,DistanceVector3 } from "./usefulFunction";
+import { Vector2Add,addProudSoul,playBladeSound,isMoving ,applyBladeDamage, Vector3Add,roundTo,print,setBladeDamage,callDamage,Vector2Sub ,getVector3E,DistanceVector3, absVector3 } from "./usefulFunction";
 import { summonBladeShadow2,SummonedswordLine,rangeAttackE,rapidSlash,risingStar,bladeComboG1,bladeComboG2,bladeComboG3,bladeComboG3_C,bladeComboG4_A,bladeComboG4_B,bladeComboA1,bladeComboA2,bladeComboA3,bladeComboA3_B,bladeComboA4_B, summonBladeShadow3,provocation  } from "./attacks";
 import { bladeImmuneEntities,bladeNoEnemyStepEntities,SNEAK_TIME } from "./config";
 
@@ -354,6 +354,7 @@ world.afterEvents.itemStartUse.subscribe( async e => {
 		const time =  world.scoreboard.getObjective(`combocool`).getScore(player);
 		player.setDynamicProperty(`BladeStartOn`,time);
 		//print(time)
+		player.addTag(`bladeremain`);
 	}
 } )
 
@@ -363,6 +364,7 @@ world.afterEvents.itemReleaseUse.subscribe( async e => {
 	const blade = user.getComponent(EntityComponentTypes.Equippable).getEquipmentSlot(EquipmentSlot.Mainhand);
 	const Tblade = user.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand);
 	const dmgCom = Tblade.getComponent(ItemComponentTypes.Durability);	
+	user.removeTag(`bladeremain`)
 	if( user.hasTag(`bladeoff`)  ){ return; }
 	bladeSoulcal( user,blade );
 	user.removeTag(`bladeunused`);
@@ -370,26 +372,17 @@ world.afterEvents.itemReleaseUse.subscribe( async e => {
 		const bladeId = e.itemStack.typeId.split(`:`)[1];
 		const sound = bladeData[`${bladeId}`][`sound`];
 		const color = bladeData[`${bladeId}`][`color`];
-		if( user.isSneaking && (user.isOnGround) ){
-			if( true ){
-				const targets = user.dimension.getEntities({ location:user.location,excludeTypes: bladeImmuneEntities,closest:1,maxDistance:4,excludeNames:[ user.nameTag ] });
-				if( targets.length > 0 && user.inputInfo.getMovementVector().y <= 0 ){
-					const targetEntity = targets[0];
-					risingStar(user,targetEntity,blade,sound,color);
-					world.scoreboard.getObjective(`attacktype`).addScore(user,-1);
-					bladeOff(user,blade,25,10,5,world.scoreboard.getObjective(`attacktype`).getScore(user),false);
-				}
-				else{
-					rapidSlash(user,blade,sound,color);
-					world.scoreboard.getObjective(`attacktype`).addScore(user,-1);
-					bladeOff(user,blade,25,10,5,world.scoreboard.getObjective(`attacktype`).getScore(user),false);
-				}
-				world.scoreboard.getObjective(`combocool`).setScore(user,20);
-
-			}
-			else{
-				SummonedswordLine(user,blade,user.getComponent(EntityComponentTypes.Equippable).getEquipmentSlot(EquipmentSlot.Mainhand));
-			}
+		if( user.isSneaking && (user.isOnGround) && user.inputInfo.getMovementVector().y >= 0 ){
+			rapidSlash(user,blade,sound,color);
+			world.scoreboard.getObjective(`attacktype`).addScore(user,-1);
+			bladeOff(user,blade,25,10,5,world.scoreboard.getObjective(`attacktype`).getScore(user),false);
+			world.scoreboard.getObjective(`combocool`).setScore(user,20);
+		}
+		else if( user.isSneaking && user.isOnGround && user.inputInfo.getMovementVector().y < 0 ){
+			risingStar(user,blade,sound,color);
+			world.scoreboard.getObjective(`attacktype`).addScore(user,-1);
+			bladeOff(user,blade,25,10,5,world.scoreboard.getObjective(`attacktype`).getScore(user),false);
+			world.scoreboard.getObjective(`combocool`).setScore(user,20);
 		}
 		else if( user.isSneaking && !user.isOnGround ){
 			while( true ){
@@ -748,6 +741,29 @@ system.afterEvents.scriptEventReceive.subscribe( e => {
 		lore[3] = `§rSA: ${bladeSlot.getDynamicProperty("sa")}`;
 		bladeSlot.setLore(lore);
 	}
+	else if( e.id == "zex:blade_sa_horming"){
+		const missile = e.sourceEntity;
+		const player = missile.getComponent("projectile").owner;
+		//const E = player.getEntitiesFromViewDirection({ ignoreBlockCollision:false,includePassableBlocks:false,includeLiquidBlocks:true  });
+		const P0 = missile.location;
+		//print(missile.getDynamicProperty(`targetId`))
+		if( player.getDynamicProperty(`zex:lockon`) == undefined ){
+			return;
+		}
+		else{
+			const target = world.getEntity(player.getDynamicProperty(`zex:lockon`))
+			const Pi = target.location;
+			const d = getVector3E(Vector2Sub(P0,Pi));
+
+			const abs_v = 4;
+			missile.clearVelocity();
+			missile.applyImpulse( { 
+				x: d.x * abs_v,
+				y: d.y * abs_v,
+				z: d.z * abs_v
+			} )
+		}
+	}
 	else if( e.id == "zex:slashdim" ){
 
 			const fire = e.sourceEntity;
@@ -832,8 +848,13 @@ system.runInterval( () => {
 			continue
 		}
 
+		if( world.scoreboard.getObjective(`usetime`).getScore(user) > 9 ){
+			if( world.scoreboard.getObjective(`usetime`).getScore(user) == 10 ){ user.playSound(`mob.blaze.shoot`) }
+			user.dimension.spawnParticle(`zex:blade_sa_particle`,user.location);
+		}
 
 
+		//Dummy Entity
 		if( user.getBlockFromViewDirection({ maxDistance:6 }) != undefined ){
 			if( user.getDynamicProperty(`dummy_entity`) != undefined ){
 				const dummyEntity = world.getEntity(user.getDynamicProperty(`dummy_entity`));
@@ -870,13 +891,18 @@ system.runInterval( () => {
 			}
 		}
 		if( user.isSneaking ){
+			if( user.hasTag(`fastSneak`) ){
+				world.scoreboard.getObjective(`blade`).addScore( user, -16 );
+				world.scoreboard.getObjective(`sneaking`).setScore(user,0);
+				user.removeTag(`fastSneak`);
+			}
 			world.scoreboard.getObjective(`sneaking`).addScore(user,1);
 			const sneak = world.scoreboard.getObjective(`sneaking`).getScore(user);
 			if( 1 == sneak && user.hasTag(`bladeunused`) ){
-				world.scoreboard.getObjective(`blade`).addScore( user, -16 );	
+				world.scoreboard.getObjective(`printlevel`).setScore(user,100);
 			}
 			if( user.getDynamicProperty(`zex:lockon`) == undefined ){
-				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32});
+				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32,excludeNames:[`${user.nameTag}`]});
 				if( lockonTarget ){
 					user.setDynamicProperty(`zex:lockon`,lockonTarget.id);
 				}
@@ -891,8 +917,18 @@ system.runInterval( () => {
 			//const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities})
 		}
 		if( !user.isSneaking && world.scoreboard.getObjective(`sneaking`).getScore(user) != 0 ){
-			world.scoreboard.getObjective(`sneaking`).setScore(user,0);
+			if( world.scoreboard.getObjective(`sneaking`).getScore(user) <= 10 ){
+				user.addTag(`fastSneak`);
+				world.scoreboard.getObjective(`sneaking`).addScore(user,-1);
+			}
+			else{
+				world.scoreboard.getObjective(`sneaking`).setScore(user,0);
+			}
+
 			user.setDynamicProperty(`zex:lockon`,undefined);
+		}
+		if( user.hasTag(`fastSneak`) && world.scoreboard.getObjective(`sneaking`).getScore(user) == 0 ){
+			user.removeTag(`fastSneak`);
 		}
 		if( !user.isSprinting ){
 			user.removeTag(`sprint`);
@@ -906,9 +942,6 @@ system.runInterval( () => {
 			if( user.hasTag(`jumped`) ){
 				user.removeTag(`jumped`);
 			}
-			if( user.hasTag(`jumped2`) ){
-				user.removeTag(`jumped2`);
-			}
 		}
 		else if( !user.isOnGround ){
 			const Gscore = world.scoreboard.getObjective(`groundcomboA`).getScore(user);
@@ -916,29 +949,24 @@ system.runInterval( () => {
 				world.scoreboard.getObjective(`groundcomboA`).setScore(user,0);
 				world.scoreboard.getObjective(`combocool`).setScore(user,-99);
 			}
-			if( user.isJumping && user.hasTag(`jumped`) && user.getVelocity().y < 0 ){
+			if( user.isJumping && user.getVelocity().y < 0 ){
 				const victims = user.dimension.getEntities({location:user.location,maxDistance:1.5,closest:1,excludeTypes:bladeNoEnemyStepEntities, excludeNames:[ user.nameTag ] });
 				if( victims.length > 0 ){
 					//print(`${victims[0].typeId}`)
 					user.applyKnockback({ x:0,z:0 },1);
-					user.removeTag(`jumped2`);
+					user.addTag(`jumped`);
 					user.dimension.spawnParticle(`minecraft:large_explosion`,Vector3Add(victims[0].location,{ x:0,y:1,z:0 }));
 					applyBladeDamage( user, victims[0],3 );
 					user.addEffect(`resistance`,10,{ amplifier:20 });
 				}
+				else if( !user.hasTag(`jumped`) && user.isSneaking ){
+					user.applyKnockback({ x:0,z:0 },-(user.getVelocity().y)+0.5);
+					//print(`j2`);
+					//user.addEffect(`levitation`,2,{ amplifier:60 });
+					user.addTag(`jumped`);
+					user.dimension.playSound(`mob.shulker.teleport`,user.location,{ pitch:1.2, volume:3 });
+				}
 			}
-			if( !user.isJumping && !user.hasTag(`jumped`) ){
-				user.addTag(`jumped`);
-				user.removeTag(`jumped2`);
-			}	
-		}
-
-		if( user.isJumping && user.hasTag(`jumped`) && !user.hasTag(`jumped2`) && !user.isOnGround && user.getVelocity().y < 0 ){
-			//user.applyKnockback({ x:0,z:0 },-(0.5*user.getVelocity().y)+0.5);
-			print(`j2`);
-			user.addEffect(`levitation`,2,{ amplifier:60 });
-			user.addTag(`jumped2`);
-			user.dimension.playSound(`mob.shulker.teleport`,user.location,{ pitch:1.2, volume:3 });
 		}
 	}
 },1 )

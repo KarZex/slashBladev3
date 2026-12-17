@@ -29,3 +29,6 @@ execute as @e[tag=end_projectile] run scriptevent zex:end_projectile
 gamerule commandblockoutput false
 
 scoreboard players remove @e[scores={bladesword=0..}] bladesword 1
+
+scoreboard players add @a[tag=bladeremain] usetime 1
+scoreboard players set @a[tag=!bladeremain,scores={usetime=1..}] usetime 0

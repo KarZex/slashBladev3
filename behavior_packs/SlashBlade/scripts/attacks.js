@@ -99,7 +99,7 @@ export async function rapidSlash( user,blade,sound,color ){
     }
 }
 
-export async function risingStar( user,target,blade,sound,color ){
+export async function risingStar( user,blade,sound,color ){
     const bladeItemEnch = blade.getItem().getComponent(ItemComponentTypes.Enchantable);
     const level = world.scoreboard.getObjective(`blade`).getScore(user);
     const damage = callDamage( blade,level ) / 6;
@@ -113,9 +113,12 @@ export async function risingStar( user,target,blade,sound,color ){
         playBladeSound(user,sound2);
         user.dimension.spawnParticle(`minecraft:large_explosion`,user.location);
         summonBladeShadow(user,color,(i%2)*90+30+30*Math.random());
-        rangeAttack(user,damage,true,0.5,4,false,1);
+        rangeAttack(user,damage,false,0,4,false,1);
 		user.applyKnockback({ x:0,z:0 },0.5);
-		target.applyKnockback({ x:0,z:0 },0.5);
+        const victims1 = user.dimension.getEntities({location:user.location,maxDistance:3,excludeTypes:bladeImmuneEntities,excludeNames:[ user.nameTag ] });
+        const victims2 = user.dimension.getEntities({location:user.location,maxDistance:3,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] } );
+        const victims = victims1.concat(victims2);
+        victims.forEach( entity => { entity.applyKnockback({ x:0,z:0 },0.5) } )
         await system.waitTicks(2);
     }
 }
