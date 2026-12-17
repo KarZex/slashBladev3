@@ -6,7 +6,13 @@
       "is_spawnable": false,
       "is_summonable": true,
       "is_experimental": false,
-      "runtime_identifier": "minecraft:arrow"
+      "runtime_identifier": "minecraft:arrow",
+      "scripts": {
+	    "animate": [ "walk" ]
+	  },
+	  "animations": {
+	    "walk": "controller.animation.hormingbladesa"
+	  }
     },
     "component_groups": {
       "despawn": {

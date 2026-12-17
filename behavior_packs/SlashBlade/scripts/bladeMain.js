@@ -743,6 +743,11 @@ system.afterEvents.scriptEventReceive.subscribe( e => {
 	}
 	else if( e.id == "zex:blade_sa_horming"){
 		const missile = e.sourceEntity;
+		try{
+			if( missile.getComponent("projectile").owner == undefined ){
+				return;
+			}
+		}catch{ return; }
 		const player = missile.getComponent("projectile").owner;
 		//const E = player.getEntitiesFromViewDirection({ ignoreBlockCollision:false,includePassableBlocks:false,includeLiquidBlocks:true  });
 		const P0 = missile.location;
@@ -752,7 +757,7 @@ system.afterEvents.scriptEventReceive.subscribe( e => {
 		}
 		else{
 			const target = world.getEntity(player.getDynamicProperty(`zex:lockon`))
-			const Pi = target.location;
+			const Pi = Vector2Add(target.location,{x:0,y:1,z:0});
 			const d = getVector3E(Vector2Sub(P0,Pi));
 
 			const abs_v = 4;
@@ -957,13 +962,14 @@ system.runInterval( () => {
 					user.addTag(`jumped`);
 					user.dimension.spawnParticle(`minecraft:large_explosion`,Vector3Add(victims[0].location,{ x:0,y:1,z:0 }));
 					applyBladeDamage( user, victims[0],3 );
-					user.addEffect(`resistance`,10,{ amplifier:20 });
+					user.addEffect(`resistance`,30,{ amplifier:20 });
 				}
 				else if( !user.hasTag(`jumped`) && user.isSneaking ){
 					user.applyKnockback({ x:0,z:0 },-(user.getVelocity().y)+0.5);
 					//print(`j2`);
 					//user.addEffect(`levitation`,2,{ amplifier:60 });
 					user.addTag(`jumped`);
+					user.addEffect(`resistance`,30,{ amplifier:20 });
 					user.dimension.playSound(`mob.shulker.teleport`,user.location,{ pitch:1.2, volume:3 });
 				}
 			}

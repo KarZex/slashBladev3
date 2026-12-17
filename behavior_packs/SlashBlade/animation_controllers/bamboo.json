@@ -68,6 +68,30 @@
         }
       }
     },
+    "controller.animation.hormingbladesa": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "ticking": "(1.0)"
+            }
+          ],
+          "on_entry": [
+            "/scriptevent zex:blade_sa_horming"
+          ]
+        },
+        "ticking": {
+          "transitions": [
+            {
+              "default": "(1.0)"
+            }
+          ],
+          "on_entry": [
+            "/scriptevent zex:blade_sa_horming"
+          ]
+        }
+      }
+    },
     "controller.animation.smoke": {
       "states": {
         "default": {
