@@ -678,15 +678,16 @@ world.beforeEvents.entityHurt.subscribe( e => {
 	if( e.hurtEntity.typeId == `minecraft:player` ){
 		const player = e.hurtEntity;
 		const attacker = e.damageSource.damagingEntity;
-		if( player.isSneaking && world.scoreboard.getObjective(`blade`).getScore( player ) > 64 && player.hasTag(`bladeunused`)){
+		if( player.isSneaking && player.isOnGround && world.scoreboard.getObjective(`sneaking`).getScore(player) < 40 && player.hasTag(`bladeunused`)){
 			e.cancel = true;
+			player.addEffect(`resistance`,10,{ amplifier:255 })
 			//Just blocking
 			if( world.scoreboard.getObjective(`sneaking`).getScore( player ) < SNEAK_TIME ){
 				system.runTimeout( () => {
 					if( attacker ){
-						attacker.addEffect(`slowness`,20,{ amplifier:1 });
-						attacker.addEffect(`weakness`,20,{ amplifier:1 });
-						attacker.addEffect(`blindness`,20,{ amplifier:1 });
+						attacker.addEffect(`slowness`,30,{ amplifier:1 });
+						attacker.addEffect(`weakness`,30,{ amplifier:1 });
+						attacker.addEffect(`blindness`,30,{ amplifier:1 });
 						player.dimension.playSound(`random.totem`,player.location,{ volume:2 });
 						player.dimension.spawnParticle(`minecraft:totem_particle`,player.location);
 						world.scoreboard.getObjective(`blade`).addScore( player, 48 );
@@ -696,8 +697,8 @@ world.beforeEvents.entityHurt.subscribe( e => {
 			}
 			else{
 				system.runTimeout( () => {
-					world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
-					player.dimension.playSound(`item.shield.block`,player.location,{ volume:2 });
+					//world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
+					player.dimension.playSound(`item.shield.block`,player.location,{ volume:3 });
 				},0 );
 			}
 		}
@@ -896,15 +897,17 @@ system.runInterval( () => {
 			}
 		}
 		if( user.isSneaking ){
-			if( user.hasTag(`fastSneak`) ){
-				world.scoreboard.getObjective(`blade`).addScore( user, -16 );
-				world.scoreboard.getObjective(`sneaking`).setScore(user,0);
-				user.removeTag(`fastSneak`);
-			}
-			world.scoreboard.getObjective(`sneaking`).addScore(user,1);
-			const sneak = world.scoreboard.getObjective(`sneaking`).getScore(user);
-			if( 1 == sneak && user.hasTag(`bladeunused`) ){
-				world.scoreboard.getObjective(`printlevel`).setScore(user,100);
+			if( user.isOnGround ){
+				if( user.hasTag(`fastSneak`) ){
+					world.scoreboard.getObjective(`blade`).addScore( user, -16 );
+					world.scoreboard.getObjective(`sneaking`).setScore(user,0);
+					user.removeTag(`fastSneak`);
+				}
+				world.scoreboard.getObjective(`sneaking`).addScore(user,1);
+				const sneak = world.scoreboard.getObjective(`sneaking`).getScore(user);
+				if( 3 > sneak && user.hasTag(`bladeunused`) ){
+					world.scoreboard.getObjective(`printlevel`).setScore(user,100);
+				}
 			}
 			if( user.getDynamicProperty(`zex:lockon`) == undefined ){
 				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32,excludeNames:[`${user.nameTag}`]});

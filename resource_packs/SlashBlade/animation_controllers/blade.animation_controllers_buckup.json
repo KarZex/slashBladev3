@@ -20,6 +20,39 @@
 						},
 						{
 							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+						},
+						{
+							"blade_blocking": "query.is_sneaking && query.is_on_ground && !query.is_using_item"
+						}
+					]
+				},
+				"blade_blocking" : {
+					"animations" : [ "blade_blocking" ],
+					"transitions" : [
+						{
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+						},
+						{
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+						},
+						{
+							"default": "!query.is_sneaking || query.is_using_item"
+						},
+						{
+							"blade_blocking_end": "query.is_sneaking && query.state_time > 2.0"
+						}
+					]
+				},
+				"blade_blocking_end" : {
+					"transitions" : [
+						{
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+						},
+						{
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+						},
+						{
+							"default": "query.state_time > 2.0 || !query.is_sneaking"
 						}
 					]
 				},
