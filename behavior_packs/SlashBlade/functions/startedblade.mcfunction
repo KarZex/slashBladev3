@@ -30,26 +30,28 @@ scoreboard objectives add bladecool dummy
 scoreboard objectives add bladesword dummy
 scoreboard objectives add attacktype dummy
 scoreboard objectives add usetime dummy
+scoreboard objectives add bladeOff dummy
 #sneaking
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s blade 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s around 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s bladec 10
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s printlevel 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s sa 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s meleeup 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s cool 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s coolw 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s wood 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s rep 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s bladecool 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s sneaking 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s blade 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s around 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s bladec 10
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s printlevel 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s sa 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s meleeup 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s cool 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s coolw 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s wood 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s rep 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s bladecool 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s sneaking 0
 
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s combotype 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s combocool 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s groundcomboA 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s groundcomboC 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s aircomboA 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s groundcomboA 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s attacktype 0
-execute as @a[tag=!startedbladeV5] run scoreboard players set @s usetime 0
-tag @a[tag=!startedbladeV5] add startedbladeV5 
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s combotype 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s combocool 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s groundcomboA 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s groundcomboC 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s aircomboA 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s groundcomboA 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s attacktype 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s usetime 0
+execute as @a[tag=!startedbladeV6] run scoreboard players set @s bladeOff 0
+tag @a[tag=!startedbladeV6] add startedbladeV6 

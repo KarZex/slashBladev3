@@ -77,7 +77,7 @@ export async function rapidSlash( user,blade,sound,color ){
         d = getVector3E(ds);
         user.teleport(user.location,{ rotation:{ x:-Math.sin(d.y) * 180 / Math.PI,y:( - Math.PI/2 + Math.atan2(d.z,d.x)) * 180 / Math.PI } });
         abs_v = absVector3(ds) > 20? 20 : absVector3(ds);
-        print( `x${Math.floor(d.x*100)/100}, y${Math.floor(d.y*100)/100}, z${Math.floor(d.z*100)/100},abs_v${Math.floor(abs_v*100)/100}` )
+        //print( `x${Math.floor(d.x*100)/100}, y${Math.floor(d.y*100)/100}, z${Math.floor(d.z*100)/100},abs_v${Math.floor(abs_v*100)/100}` )
     }
     await system.waitTicks(1);
 	user.applyKnockback({ x:abs_v*d.x,z:abs_v*d.z },0);

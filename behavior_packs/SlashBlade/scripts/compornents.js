@@ -208,8 +208,13 @@ const BladeStandEvent = {
                 //  print(p.getComponent(EntityComponentTypes.Inventory).container.emptySlotsCount)
                 //  print(p.getComponent(EntityComponentTypes.Inventory).container.firstItem())
                 // print(Settedblade.typeId);
-                user.addItem(Settedblade);
-                p.remove();
+                if( user.getComponent(EntityComponentTypes.Inventory).container.emptySlotsCount > 0 ){
+                    user.addItem(blade);
+                    p.remove();
+                }
+                else{
+                    return
+                }
             }
         }
         if ( item && item.typeId.includes(`blade:`) ){
@@ -219,7 +224,7 @@ const BladeStandEvent = {
             //summon.getComponent(EntityComponentTypes.Equippable).setEquipment(`mainhand`,item);
             //summon.getComponent(EntityComponentTypes.Inventory).container.setItem(0,item);
             summon.getComponent(EntityComponentTypes.Inventory).container.addItem(item);
-            print(summon.getComponent(EntityComponentTypes.Inventory).container.firstItem())
+            //print(summon.getComponent(EntityComponentTypes.Inventory).container.firstItem())
             summon.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${item.typeId}`);
             summon.addEffect(`invisibility`,19999999,{ showParticles:false });
             user.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 air`);

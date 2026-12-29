@@ -199,7 +199,7 @@ async function bladeOff(user,blade,attacktime,offtime,bladetime,attacktype,ispro
 				doprovocation = false
 			}
 		}
-		user.addTag(`bladeoff`);
+		world.scoreboard.getObjective(`bladeOff`).setScore(user,offtime);
 		if( offtime > 0 ){
 			await system.waitTicks(offtime);
 			user.playSound(`block.lantern.break`,{ pitch:1.8, volume:5 });
@@ -209,9 +209,8 @@ async function bladeOff(user,blade,attacktime,offtime,bladetime,attacktype,ispro
 		}
 		await system.waitTicks(bladetime-offtime);
 		user.addTag(`bladeunused`);
-		user.removeTag(`bladeoff`);
 
-	}catch{ user.removeTag(`bladeoff`); }
+	}catch{  }
 }
 
 async function bladeSwing( user,blade,IsOnGround,sound ){
@@ -365,7 +364,7 @@ world.afterEvents.itemReleaseUse.subscribe( async e => {
 	const Tblade = user.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand);
 	const dmgCom = Tblade.getComponent(ItemComponentTypes.Durability);	
 	user.removeTag(`bladeremain`)
-	if( user.hasTag(`bladeoff`)  ){ return; }
+	if( world.scoreboard.getObjective(`bladeOff`).getScore(user) > 0  ){ return; }
 	bladeSoulcal( user,blade );
 	user.removeTag(`bladeunused`);
 	if ( e.itemStack.typeId.includes(`blade:`) && e.useDuration > 100010 && dmgCom.damage < dmgCom.maxDurability ){
@@ -619,8 +618,11 @@ world.afterEvents.entityHitEntity.subscribe( e => {
 	const attacker = e.damagingEntity;
 	if( victim.typeId == "zex:blade_drop_item" ){
 		const blade = victim.getComponent(EntityComponentTypes.Inventory).container.getItem(0);
-		attacker.addItem(blade);
-		victim.remove()
+
+		if( attacker.getComponent(EntityComponentTypes.Inventory).container.emptySlotsCount > 0 ){
+			attacker.addItem(blade);
+			victim.remove()
+		}
 	}
 } )
 
@@ -629,8 +631,10 @@ world.afterEvents.playerInteractWithEntity.subscribe( e => {
 	const attacker = e.player;
 	if( victim.typeId == "zex:blade_drop_item" ){
 		const blade = victim.getComponent(EntityComponentTypes.Inventory).container.getItem(0);
-		attacker.addItem(blade);
-		victim.remove()
+		if( attacker.getComponent(EntityComponentTypes.Inventory).container.emptySlotsCount > 0 ){
+			attacker.addItem(blade);
+			victim.remove()
+		}
 	}
 } )
 
@@ -691,6 +695,7 @@ world.beforeEvents.entityHurt.subscribe( e => {
 						player.dimension.playSound(`random.totem`,player.location,{ volume:2 });
 						player.dimension.spawnParticle(`minecraft:totem_particle`,player.location);
 						world.scoreboard.getObjective(`blade`).addScore( player, 48 );
+						player.applyKnockback({x:0,z:0},0);
 						
 					}
 				},0 );
@@ -699,6 +704,7 @@ world.beforeEvents.entityHurt.subscribe( e => {
 				system.runTimeout( () => {
 					//world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
 					player.dimension.playSound(`item.shield.block`,player.location,{ volume:3 });
+					player.applyKnockback({x:0,z:0},0);
 				},0 );
 			}
 		}
@@ -883,8 +889,9 @@ system.runInterval( () => {
 			bladeInstant( user,blade );
 		}
 		const comboSocre = world.scoreboard.getObjective(`combocool`).getScore(user);
-		if( comboSocre == 0 ){
-			//bladeSoulcal( user,blade );
+		const xp = user.getTotalXp()
+		if( comboSocre == 0 && xp > user.getDynamicProperty("userXp") ){
+			bladeSoulcal( user,blade );
 		}
 		if( user.isSprinting && user.isOnGround ){
 			if( !user.hasTag(`sprint`) ){
