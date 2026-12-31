@@ -73,22 +73,33 @@ export async function rapidSlash( user,blade,sound,color ){
     if( user.getDynamicProperty(`zex:lockon`) != undefined ){
         const lockonTarget = world.getEntity(user.getDynamicProperty(`zex:lockon`));
         const P1 = lockonTarget.location;
-        const ds = Vector2Sub(user.location,P1);
-        d = getVector3E(ds);
-        user.teleport(user.location,{ rotation:{ x:-Math.sin(d.y) * 180 / Math.PI,y:( - Math.PI/2 + Math.atan2(d.z,d.x)) * 180 / Math.PI } });
-        abs_v = absVector3(ds) > 20? 20 : absVector3(ds);
+        if( world.scoreboard.getObjective(`bladesword`).getScore( lockonTarget ) > 0 ){
+            user.clearVelocity();
+            user.addEffect(`resistance`,10,{ amplifier:255,showParticle:false });
+            //print(victims2[0].entity.typeId)
+            user.dimension.playSound(`mob.shulker.teleport`,lockonTarget.location,{ pitch:1.2, volume:3 });
+            user.teleport(lockonTarget.location);
+            abs_v = 0;
+        }
+        else{
+            const ds = Vector2Sub(user.location,P1);
+            d = getVector3E(ds);
+            user.teleport(user.location,{ rotation:{ x:-Math.sin(d.y) * 180 / Math.PI,y:( - Math.PI/2 + Math.atan2(d.z,d.x)) * 180 / Math.PI } });
+            abs_v = absVector3(ds) > 20? 20 : absVector3(ds);
+
+        }
         //print( `x${Math.floor(d.x*100)/100}, y${Math.floor(d.y*100)/100}, z${Math.floor(d.z*100)/100},abs_v${Math.floor(abs_v*100)/100}` )
     }
     await system.waitTicks(1);
 	user.applyKnockback({ x:abs_v*d.x,z:abs_v*d.z },0);
-    const victims2 = user.dimension.getEntities({ location:user.location,maxDistance:16,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] })
-    if( victims2.length > 0 ){
-        user.clearVelocity();
-        user.addEffect(`resistance`,10,{ amplifier:255,showParticle:false });
-        //print(victims2[0].entity.typeId)
-        user.dimension.playSound(`mob.shulker.teleport`,victims2[0].location,{ pitch:1.2, volume:3 });
-        user.teleport(victims2[0].location);
-    }
+    // const victims2 = user.dimension.getEntities({ location:user.location,maxDistance:16,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] })
+    // if( victims2.length > 0 ){
+    //     user.clearVelocity();
+    //     user.addEffect(`resistance`,10,{ amplifier:255,showParticle:false });
+    //     //print(victims2[0].entity.typeId)
+    //     user.dimension.playSound(`mob.shulker.teleport`,victims2[0].location,{ pitch:1.2, volume:3 });
+    //     user.teleport(victims2[0].location);
+    // }
     await system.waitTicks(3);
     for( let i = 0; i < 6; i++ ){
         playBladeSound(user,sound2);

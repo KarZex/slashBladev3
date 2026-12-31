@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "description": "透明なスポーンエッグを使うと!????",
+    "name": "§l§gCheat Addon V2.0",
+    "min_engine_version": [1, 21, 90 ],
+    "uuid": "e70372c1-97ed-48c5-b8b1-9520e66ed610",
+    "version": [1, 21, 90]
+  },
+  "modules": [
+    {
+      "description": "Data Module",
+      "type": "data",
+      "uuid": "757306e0-fcec-4bbc-b2c9-8f499dced505",
+      "version": [1, 0, 0]
+    }
+  ]
+}

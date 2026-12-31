@@ -70,7 +70,7 @@
 					"animations" : [ "acombo1" ],
 					"transitions" : [
 						{
-							"acombo2_pre" : "query.is_using_item && query.state_time > 0.15"
+							"acombo2_pre" : "query.is_using_item && query.state_time > 0.15 && query.state_time <= 1.25"
 						},
 						{
 							"default" : "query.state_time > 2.0"
@@ -92,10 +92,10 @@
 					"animations" : [ "acombo2" ],
 					"transitions" : [
 						{
-							"acombo3_pre" : "query.is_using_item && query.state_time > 0.15 && query.state_time <= 0.75"
+							"acombo3_pre" : "query.is_using_item && query.state_time > 0.15 && query.state_time <= 1.25"
 						},
 						{
-							"acombo3b_pre" : "query.is_using_item && query.state_time > 0.75"
+							"acombo3b_pre" : "query.is_using_item && query.state_time > 0.75 && query.state_time <= 1.0"
 						},
 						{
 							"default" : "query.state_time > 2.0"
@@ -117,19 +117,19 @@
 					"animations" : [ "acombo3" ],
 					"transitions" : [
 						{
-							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground"
+							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground && query.state_time <= 1.25"
 						},
 						{
-							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground"
+							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground && query.state_time <= 1.25"
 						},
 						{
-							"melee" : "query.is_delayed_attacking && !query.is_using_item"
+							"melee" : "query.is_delayed_attacking && !query.is_using_item && query.state_time <= 1.25"
 						},
 						{
-							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground && query.state_time <= 1.25"
 						},
 						{
-							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving && query.state_time <= 1.25"
 						},
 						{
 							"default" : "query.state_time > 2.0"
@@ -181,19 +181,19 @@
 					"animations" : [ "acombo4b" ],
 					"transitions" : [
 						{
-							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground"
+							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground && query.state_time <= 1.75"
 						},
 						{
-							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground"
+							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground && query.state_time <= 1.75"
 						},
 						{
-							"melee" : "query.is_delayed_attacking && !query.is_using_item"
+							"melee" : "query.is_delayed_attacking && !query.is_using_item && query.state_time <= 1.75"
 						},
 						{
-							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground && query.state_time <= 1.75"
 						},
 						{
-							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving && query.state_time <= 1.75"
 						},
 						{
 							"default" : "query.state_time > 2.0"
@@ -280,7 +280,7 @@
 					"animations" : [ "gcombo1" ],
 					"transitions" : [
 						{
-							"gcombo2_pre" : "query.is_using_item && query.state_time > 0.15"
+							"gcombo2_pre" : "query.is_using_item"
 						},
 						{
 							"default" : "query.state_time > 1.0"
@@ -349,19 +349,19 @@
 					"animations" : [ "gcombo3c" ],
 					"transitions" : [
 						{
-							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground"
+							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground"
+							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"melee" : "query.is_delayed_attacking && !query.is_using_item"
+							"melee" : "query.is_delayed_attacking && !query.is_using_item && query.state_time <= 1.0"
 						},
 						{
-							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving && query.state_time <= 1.0"
 						},
 						{
 							"default" : "query.state_time > 2.5"
@@ -383,19 +383,19 @@
 					"animations" : [ "gcombo4" ],
 					"transitions" : [
 						{
-							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground"
+							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground"
+							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"melee" : "query.is_delayed_attacking && !query.is_using_item"
+							"melee" : "query.is_delayed_attacking && !query.is_using_item && query.state_time <= 1.0"
 						},
 						{
-							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground && query.state_time <= 1.0"
 						},
 						{
-							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving && query.state_time <= 1.0"
 						},
 						{
 							"default" : "query.state_time > 2.5"
@@ -417,19 +417,19 @@
 					"animations" : [ "gcombo4b" ],
 					"transitions" : [
 						{
-							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground"
+							"gcombo_pre" : "query.is_using_item && !query.is_sneaking && query.is_on_ground && query.state_time <= 2.0"
 						},
 						{
-							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground"
+							"acombo_pre" : "query.is_using_item && !query.is_sneaking && !query.is_on_ground && query.state_time <= 2.0"
 						},
 						{
-							"melee" : "query.is_delayed_attacking && !query.is_using_item"
+							"melee" : "query.is_delayed_attacking && !query.is_using_item && query.state_time <= 2.0"
 						},
 						{
-							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground"
+							"fall" : "query.is_sneaking && !query.is_jumping && query.is_using_item && !query.is_on_ground && query.state_time <= 2.0"
 						},
 						{
-							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving"
+							"is_using_item_pre" : "query.is_sneaking && query.is_using_item && ( query.is_on_ground && !query.is_jumping ) && query.is_moving && query.state_time <= 2.0"
 						},
 						{
 							"default" : "query.state_time > 3.5"

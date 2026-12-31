@@ -20,12 +20,12 @@
     },
     "result": [
       {
-        "item": "minecraft:gravel",
-        "count": 2
-      },
-      {
         "item": "zex:salt",
         "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 2
       }
     ]
   }

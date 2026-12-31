@@ -46,13 +46,15 @@ world.afterEvents.entityHurt.subscribe( e => {
 	} 
 } )
 
-function findTargetInCone(player,entityOption) {
+function findTargetInCone(player,entityOption,entityOption2) {
     const headLocation = player.getHeadLocation();
     const viewDir = player.getViewDirection(); // 正規化されたベクトル (x, y, z)
 	const DETECTION_ANGLE = Math.PI / 12; // ±30度 (約0.523ラジアン)
 
     // 周囲のエンティティを全取得（負荷軽減のため次元ベースで距離制限をかける）
-    const entities = player.dimension.getEntities(entityOption)
+    const entities1 = player.dimension.getEntities(entityOption)
+    const entities2 = player.dimension.getEntities(entityOption2)
+	const entities = entities1.concat(entities2)
 
     let closestTarget = null;
 
@@ -199,7 +201,7 @@ async function bladeOff(user,blade,attacktime,offtime,bladetime,attacktype,ispro
 				doprovocation = false
 			}
 		}
-		world.scoreboard.getObjective(`bladeOff`).setScore(user,offtime);
+		world.scoreboard.getObjective(`bladeOff`).setScore(user,bladetime);
 		if( offtime > 0 ){
 			await system.waitTicks(offtime);
 			user.playSound(`block.lantern.break`,{ pitch:1.8, volume:5 });
@@ -684,14 +686,15 @@ world.beforeEvents.entityHurt.subscribe( e => {
 		const attacker = e.damageSource.damagingEntity;
 		if( player.isSneaking && player.isOnGround && world.scoreboard.getObjective(`sneaking`).getScore(player) < 40 && player.hasTag(`bladeunused`)){
 			e.cancel = true;
-			player.addEffect(`resistance`,10,{ amplifier:255 })
 			//Just blocking
-			if( world.scoreboard.getObjective(`sneaking`).getScore( player ) < SNEAK_TIME ){
+			//print(`${Boolean(world.scoreboard.getObjective(`sneaking`).getScore( player ) <= SNEAK_TIME)}`)
+			if( world.scoreboard.getObjective(`sneaking`).getScore( player ) <= SNEAK_TIME ){
 				system.runTimeout( () => {
 					if( attacker ){
-						attacker.addEffect(`slowness`,30,{ amplifier:1 });
-						attacker.addEffect(`weakness`,30,{ amplifier:1 });
-						attacker.addEffect(`blindness`,30,{ amplifier:1 });
+						player.addEffect(`resistance`,10,{ amplifier:255 })
+						attacker.addEffect(`slowness`,100,{ amplifier:1 });
+						attacker.addEffect(`weakness`,100,{ amplifier:1 });
+						attacker.addEffect(`blindness`,100,{ amplifier:1 });
 						player.dimension.playSound(`random.totem`,player.location,{ volume:2 });
 						player.dimension.spawnParticle(`minecraft:totem_particle`,player.location);
 						world.scoreboard.getObjective(`blade`).addScore( player, 48 );
@@ -702,6 +705,7 @@ world.beforeEvents.entityHurt.subscribe( e => {
 			}
 			else{
 				system.runTimeout( () => {
+					player.addEffect(`resistance`,10,{ amplifier:255 })
 					//world.scoreboard.getObjective(`blade`).addScore( player, -8 );	
 					player.dimension.playSound(`item.shield.block`,player.location,{ volume:3 });
 					player.applyKnockback({x:0,z:0},0);
@@ -917,7 +921,7 @@ system.runInterval( () => {
 				}
 			}
 			if( user.getDynamicProperty(`zex:lockon`) == undefined ){
-				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32,excludeNames:[`${user.nameTag}`]});
+				const lockonTarget = findTargetInCone(user,{excludeTypes:bladeImmuneEntities,location:user.location,maxDistance:32,excludeNames:[`${user.nameTag}`]},{ location:user.location,maxDistance:32,scoreOptions:[ { objective:`bladesword`,minScore:0 } ] });
 				if( lockonTarget ){
 					user.setDynamicProperty(`zex:lockon`,lockonTarget.id);
 				}
